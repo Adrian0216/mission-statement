@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Personal Mission</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #F5F0E8;
+    --warm-white: #FAF7F2;
+    --ink: #1C1814;
+    --amber: #C8852A;
+    --amber-light: #E8A84A;
+    --sienna: #8B3A1A;
+    --sage: #5A6B52;
+    --gold: #D4A84B;
+    --muted: #7A6E62;
+    --border: #D4C9B8;
+  }
+
+  body {
+    background: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    padding: 2rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(200, 133, 42, 0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(90, 107, 82, 0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .page {
+    max-width: 720px;
+    width: 100%;
+    background: var(--warm-white);
+    padding: 0;
+    position: relative;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 0 1px rgba(212,200,184,0.3);
+    animation: fadeUp 1.2s ease forwards;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Gold top bar */
+  .page::before {
+    content: '';
+    display: block;
+    height: 5px;
+    background: linear-gradient(90deg, var(--sienna), var(--amber), var(--gold), var(--amber-light));
+  }
+
+  .content {
+    padding: 4rem 4.5rem 5rem;
+  }
+
+  /* Header label */
+  .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* Why section */
+  .why-block {
+    margin-bottom: 3.5rem;
+    padding-bottom: 3.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+  }
+
+  .why-statement {
+    font-size: 1.75rem;
+    line-height: 1.55;
+    color: var(--ink);
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  .why-statement em {
+    font-style: normal;
+    color: var(--amber);
+    font-weight: 600;
+  }
+
+  /* Mission section */
+  .mission-block {
+    margin-bottom: 3.5rem;
+    padding-bottom: 3.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mission-text {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: #3A3228;
+    font-weight: 400;
+  }
+
+  /* Pillars */
+  .pillars {
+    margin-bottom: 3.5rem;
+    padding-bottom: 3.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .pillar {
+    padding: 1.5rem 1.2rem;
+    background: var(--cream);
+    border-top: 2px solid var(--amber);
+    animation: fadeUp 1.2s ease forwards;
+    opacity: 0;
+  }
+  .pillar:nth-child(1) { animation-delay: 0.3s; }
+  .pillar:nth-child(2) { animation-delay: 0.5s; }
+  .pillar:nth-child(3) { animation-delay: 0.7s; }
+
+  .pillar-icon {
+    font-size: 1.4rem;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .pillar-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.5rem;
+  }
+
+  .pillar-desc {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* Daily declaration */
+  .declaration {
+    background: var(--ink);
+    margin: 0 -4.5rem -5rem;
+    padding: 3rem 4.5rem;
+  }
+
+  .declaration .section-title {
+    color: var(--amber);
+    margin-bottom: 1.5rem;
+  }
+
+  .declaration-text {
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: rgba(245, 240, 232, 0.85);
+    font-style: italic;
+  }
+
+  .declaration-text strong {
+    color: var(--amber-light);
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  .signature-line {
+    margin-top: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .sig-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .sig-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(212, 184, 130, 0.3);
+  }
+
+  .date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  @media (max-width: 600px) {
+    .content { padding: 2.5rem 2rem 3rem; }
+    .why-statement { font-size: 1.35rem; }
+    .pillars-grid { grid-template-columns: 1fr; }
+    .declaration { margin: 0 -2rem -3rem; padding: 2.5rem 2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="content">
+
+    <div class="label">Personal Mission Statement</div>
+
+    <!-- WHY -->
+    <div class="why-block">
+      <div class="section-title">My Why</div>
+      <p class="why-statement">
+        To use my <em>curiosity and creativity</em> to build things that genuinely excite and serve people —
+        so that everyone I reach feels the <em>kindness and care</em> that every human being deserves.
+      </p>
+    </div>
+
+    <!-- MISSION -->
+    <div class="mission-block">
+      <div class="section-title">My Mission</div>
+      <p class="mission-text">
+        I exist to create things that move people — tools, programs, and experiences
+        that make life more convenient, more exciting, and more human.
+        I bring my hunger for learning and my love for building into everything I do,
+        because I believe that what I create is not just code or content —
+        it is an act of care for the people who will use it.
+        I will keep learning, keep building, and keep showing up with kindness,
+        even when the world has not always shown that to me.
+      </p>
+    </div>
+
+    <!-- PILLARS -->
+    <div class="pillars">
+      <div class="section-title">My Three Gifts</div>
+      <div class="pillars-grid">
+        <div class="pillar">
+          <span class="pillar-icon">🔍</span>
+          <div class="pillar-name">Curiosity</div>
+          <p class="pillar-desc">I learn deeply and hungrily — especially things that are fresh and new.</p>
+        </div>
+        <div class="pillar">
+          <span class="pillar-icon">⚙️</span>
+          <div class="pillar-name">Creation</div>
+          <p class="pillar-desc">I turn what I learn into things that serve and excite real people.</p>
+        </div>
+        <div class="pillar">
+          <span class="pillar-icon">🤝</span>
+          <div class="pillar-name">Kindness</div>
+          <p class="pillar-desc">Everything I build carries the care I wish the world showed more of.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAILY DECLARATION -->
+    <div class="declaration">
+      <div class="section-title">Daily Declaration</div>
+      <p class="declaration-text">
+        Today I will <strong>learn something new</strong> and bring it to the people around me.<br>
+        Today I will <strong>build with intention</strong> — not just for function, but for feeling.<br>
+        Today I will <strong>lead with kindness</strong>, because I know what it costs when it is absent.<br>
+        Today I will remember that <strong>my why is bigger than my circumstances</strong> —<br>
+        and let that pull me forward.
+      </p>
+      <div class="signature-line">
+        <span class="sig-label">Signed</span>
+        <div class="sig-line"></div>
+        <span class="date">May 2026</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
