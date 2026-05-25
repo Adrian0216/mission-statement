@@ -39,9 +39,12 @@
     position: fixed;
     inset: 0;
     background:
-      radial-gradient(ellipse at 20% 20%, rgba(200, 133, 42, 0.08) 0%, transparent 60%),
-      radial-gradient(ellipse at 80% 80%, rgba(90, 107, 82, 0.06) 0%, transparent 60%);
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 20% 20%, rgba(200, 133, 42, 0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(90, 107, 82, 0.1) 0%, transparent 60%);
+    opacity: 0.15;
     pointer-events: none;
+    mix-blend-mode: overlay;
   }
 
   .page {
@@ -51,13 +54,31 @@
     padding: 0;
     position: relative;
     box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 0 1px rgba(212,200,184,0.3);
-    animation: fadeUp 1.2s ease forwards;
+    animation: fadeUp 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(30px) scale(0.98);
+    filter: blur(10px);
   }
 
   @keyframes fadeUp {
-    to { opacity: 1; transform: translateY(0); }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+  }
+
+  /* Reveal animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+  }
+
+  .reveal.active {
+    opacity: 1;
+    transform: translateY(0);
   }
 
   /* Gold top bar */
@@ -155,6 +176,15 @@
     border-top: 2px solid var(--amber);
     animation: fadeUp 1.2s ease forwards;
     opacity: 0;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: default;
+  }
+
+  .pillar:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+    background: var(--warm-white);
+    border-top-color: var(--amber-light);
   }
   .pillar:nth-child(1) { animation-delay: 0.3s; }
   .pillar:nth-child(2) { animation-delay: 0.5s; }
@@ -237,6 +267,12 @@
     color: var(--amber-light);
     line-height: 1;
     letter-spacing: 0.02em;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 2.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .sig-name.signed {
+    clip-path: inset(0 0 0 0);
   }
 
   .sig-line {
@@ -251,6 +287,26 @@
     color: var(--muted);
     letter-spacing: 0.1em;
     padding-bottom: 2px;
+  }
+
+  /* Shimmer effect */
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .why-statement em, .declaration-text strong {
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    background-size: 200% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    transition: color 0.3s;
+  }
+
+  .why-statement:hover em, .declaration-text:hover strong,
+  .why-statement em:hover, .declaration-text strong:hover {
+    color: transparent;
+    animation: shimmer 2.5s infinite linear;
   }
 
   @media (max-width: 600px) {
@@ -268,7 +324,7 @@
     <div class="label">Personal Mission Statement</div>
 
     <!-- WHY -->
-    <div class="why-block">
+    <div class="why-block reveal">
       <div class="section-title">My Why</div>
       <p class="why-statement">
         To use my <em>curiosity and creativity</em> to build things that genuinely excite and serve people —
@@ -277,7 +333,7 @@
     </div>
 
     <!-- MISSION -->
-    <div class="mission-block">
+    <div class="mission-block reveal">
       <div class="section-title">My Mission</div>
       <p class="mission-text">
         I exist to create things that move people — tools, programs, and experiences
@@ -291,7 +347,7 @@
     </div>
 
     <!-- PILLARS -->
-    <div class="pillars">
+    <div class="pillars reveal">
       <div class="section-title">My Three Gifts</div>
       <div class="pillars-grid">
         <div class="pillar">
@@ -313,7 +369,7 @@
     </div>
 
     <!-- DAILY DECLARATION -->
-    <div class="declaration">
+    <div class="declaration reveal">
       <div class="section-title">Daily Declaration</div>
       <p class="declaration-text">
         Today I will <strong>learn something new</strong> and bring it to the people around me.<br>
@@ -334,6 +390,113 @@
 
   </div>
 </div>
+
+<canvas id="bloom-canvas"></canvas>
+
+<style>
+  #bloom-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+  }
+</style>
+
+<script>
+  // Intersection Observer for reveal animations
+  const observerOptions = {
+    threshold: 0.15,
+    rootMargin: '0px 0px -50px 0px'
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+        if (entry.target.classList.contains('declaration')) {
+          setTimeout(() => {
+            document.querySelector('.sig-name').classList.add('signed');
+          }, 1000);
+        }
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Kindness Bloom Logic
+  const canvas = document.getElementById('bloom-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  class Particle {
+    constructor(x, y) {
+      this.x = x;
+      this.y = y;
+      this.size = Math.random() * 8 + 4;
+      this.speedX = Math.random() * 6 - 3;
+      this.speedY = Math.random() * -6 - 2;
+      this.gravity = 0.15;
+      this.color = `hsla(${Math.random() * 40 + 340}, 70%, 70%, 0.8)`;
+      this.life = 1;
+      this.decay = Math.random() * 0.02 + 0.01;
+    }
+
+    update() {
+      this.speedY += this.gravity;
+      this.x += this.speedX;
+      this.y += this.speedY;
+      this.life -= this.decay;
+    }
+
+    draw() {
+      ctx.fillStyle = this.color;
+      ctx.globalAlpha = this.life;
+      ctx.beginPath();
+      // Heart shape
+      const d = this.size;
+      ctx.moveTo(this.x, this.y);
+      ctx.bezierCurveTo(this.x - d/2, this.y - d/2, this.x - d, this.y + d/3, this.x, this.y + d);
+      ctx.bezierCurveTo(this.x + d, this.y + d/3, this.x + d/2, this.y - d/2, this.x, this.y);
+      ctx.fill();
+    }
+  }
+
+  function createBloom(x, y) {
+    for (let i = 0; i < 24; i++) {
+      particles.push(new Particle(x, y));
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.life > 0);
+    particles.forEach(p => {
+      p.update();
+      p.draw();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // Triggers
+  document.querySelectorAll('.pillar')[2].addEventListener('click', (e) => {
+    const rect = e.target.getBoundingClientRect();
+    createBloom(e.clientX, e.clientY);
+  });
+
+  document.querySelector('.sig-name').addEventListener('click', (e) => {
+    createBloom(e.clientX, e.clientY);
+  });
+</script>
+
 </body>
 </html>
 
